@@ -27,18 +27,19 @@ def column(title, subtitle, view, region=None, extra=None):
         result["constraints"] = region
     return result
 
-stop_cell = {"id": "stopCell", "type": "view", "layout": "inline", "direction": "vertical", "spacing": 4, "padding": 8, "cornerradius": 10,
+stop_cell = {"id": "stopCell", "type": "view", "layout": "inline", "direction": "vertical", "spacing": 4, "padding": 8, "cornerradius": 8,
              "components": [label("stopName", "", 15, "semibold", linebreak="truncatetail"),
                             label("stopDetail", "", 11, "regular", "secondaryLabelColor", linebreak="truncatetail")]}
 stops = {"id": "stops", "type": "dataview", "cols": 1, "spacing": 4, "padding": 4,
          "placeholder": "No stops to display", "cell": {"height": 64, "root": stop_cell,
-                  "init": {"stopCell.background": None, "stopCell.border": {"width": 0},
+                  "init": {"stopCell.background": None,
                            "stopName.colour": "labelColor", "stopDetail.colour": "secondaryLabelColor"},
-                  "selected": {"stopCell.background": {"light": "#2580C51C", "dark": "#83BDEA30"},
-                               "stopCell.border": {"width": 1, "colour": {"light": "#2580C54D", "dark": "#B4DFFF55"}},
-                               "stopName.colour": "labelColor", "stopDetail.colour": "labelColor"}},
+                  "selected": {"stopCell.background": "alfredSelectedResultBackgroundColor",
+                               "stopName.colour": "alfredSelectedResultTextColor",
+                               "stopDetail.colour": "alfredSelectedResultTextColor"}},
          "data": {"type": "basic", "src": []},
-         "events": [{"triggers": "changed", "action": script("arrivals", "{value:stops.selected.code}")}]}
+         "events": [{"triggers": "changed", "action": {**script("arrivals", "{value:stops.selected.code}", True),
+                                                 "variables": {"selectedCode": "{value:stops.selected.code}"}}}]}
 
 def arrival_column(prefix, caption):
     return {"type": "view", "layout": "inline", "direction": "vertical", "spacing": 2,

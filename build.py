@@ -52,7 +52,7 @@ def build(version, output, universal):
              "config": {"argumenttype": 1, "keyword": "bus", "text": "Singapore Bus",
                         "subtext": "Find nearby stops or enter a 5-digit stop code", "withspace": True}},
             {"uid": UI, "type": "alfred.workflow.userinterface.alfredui", "version": 1,
-             "config": {"path": "bus.alfredui", "stackview": False, "launchmode": 1}}],
+             "config": {"path": "bus.alfredui", "stackview": False, "launchmode": 0}}],
         "uidata": {KEYWORD: {"xpos": 60, "ypos": 60}, UI: {"xpos": 330, "ypos": 60}},
         "userconfigurationconfig": [{"label": "LTA DataMall account key", "variable": "lta_account_key",
              "type": "textfield", "description": "Optional. Leave blank to use the public ArriveLah feed.",

@@ -7,7 +7,10 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
+import uuid
 from datetime import datetime, timezone
+from functools import lru_cache
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -23,6 +26,7 @@ def distance_m(lat, lon, stop_lat, stop_lon):
     return 6371000 * 2 * math.asin(math.sqrt(min(1, max(0, h))))
 
 
+@lru_cache(maxsize=1)
 def stops():
     return json.loads((ROOT / "stops.json").read_text())
 
@@ -80,7 +84,7 @@ def minutes(value, now):
         seconds = (dt - now).total_seconds()
         if seconds < -60:
             return "—"
-        return "Arr" if seconds < 60 else f"{math.ceil(seconds / 60)} min"
+        return "Arr" if seconds < 60 else f"{int(seconds // 60)} min"
     except (ValueError, TypeError):
         return "—"
 
@@ -117,6 +121,35 @@ def arrival_rows(services, official, now=None):
     return rows
 
 
+@lru_cache(maxsize=1)
+def route_services():
+    return json.loads((ROOT / "routes.json").read_text())
+
+
+def service_order(number):
+    digits = "".join(c for c in number if c.isdigit())
+    return (int(digits or 0), number)
+
+
+def with_scheduled_services(code, rows):
+    """Include route-listed services even when the live feed has no prediction."""
+    by_number = {row["uid"]: row for row in rows}
+    for number in route_services().get(code, []):
+        if number not in by_number:
+            by_number[number] = arrival_rows([{"no": number}], False)[0]
+    def order(number):
+        row = by_number[number]
+        has_eta = any(row[p + "Time.text"] != "—" for p in ("first", "second", "third"))
+        return (not has_eta, service_order(number))
+
+    merged = []
+    for number in sorted(by_number, key=order):
+        row = by_number[number]
+        row["arrivalCell.background"] = "#80808018" if len(merged) % 2 else None
+        merged.append(row)
+    return merged
+
+
 def stop_rows(found):
     return [{"uid": code, "stopName.text": name, "stopDetail.text": f"{code}  ·  {road}  ·  {round(dist)} m"
              if dist is not None else f"{code}  ·  {road}", "code": code}
@@ -134,10 +167,12 @@ def arrival_update(code):
     heading = f"{code}  ·  {data[2]}" if data else code
     try:
         services, official = fetch_services(code)
-        rows = arrival_rows(services, official)
+        live_rows = arrival_rows(services, official)
+        has_live_eta = any(row[p + "Time.text"] != "—" for row in live_rows for p in ("first", "second", "third"))
+        rows = with_scheduled_services(code, live_rows)
         status = f"{heading}  ·  Updated {datetime.now().astimezone():%H:%M:%S}"
-        if not rows:
-            status = f"{heading}  ·  No buses reported in service"
+        if not has_live_eta:
+            status = f"{heading}  ·  No live arrivals reported"
     except ValueError as exc:
         rows = []
         status = f"{heading}  ·  {exc}"
@@ -208,6 +243,26 @@ def show_nearby(found):
     return show_stops(found)
 
 
+def selection_update(code):
+    """Coalesce rapid selection changes and discard responses for older stops."""
+    if not code or not code.isdigit() or len(code) != 5:
+        return update({"arrivals": {"data": {"type": "basic", "src": []}},
+                       "arrivalStatus": {"text": "Select a stop"}})
+    marker = Path(tempfile.gettempdir()) / f"sg-bus-selection-{os.getuid()}-{os.getppid()}"
+    token = uuid.uuid4().hex
+    try:
+        marker.write_text(token)
+        time.sleep(0.15)
+        if marker.read_text() != token:
+            return update({})
+        ids = arrival_update(code)
+        if marker.read_text() != token:
+            return update({})
+        return update(ids)
+    except OSError:
+        return update(arrival_update(code))
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     arg = sys.argv[2] if len(sys.argv) > 2 else ""
@@ -221,8 +276,7 @@ def main():
             result = search(arg, sys.argv[3] if len(sys.argv) > 3 else "")
             result.setdefault("variables", {}).update({"searchQuery": arg})
         elif mode == "arrivals":
-            ids = arrival_update(arg)
-            result = {**update(ids), "variables": {"selectedCode": arg}}
+            result = selection_update(arg)
         else:
             raise ValueError("Unknown action")
     except ValueError as exc:

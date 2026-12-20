@@ -69,7 +69,7 @@
 				<key>stackview</key>
 				<false/>
 				<key>launchmode</key>
-				<integer>1</integer>
+				<integer>0</integer>
 			</dict>
 		</dict>
 	</array>

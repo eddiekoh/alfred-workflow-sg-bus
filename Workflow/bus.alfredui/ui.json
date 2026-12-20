@@ -192,7 +192,7 @@
                           "direction": "vertical",
                           "spacing": 4,
                           "padding": 8,
-                          "cornerradius": 10,
+                          "cornerradius": 8,
                           "components": [
                             {
                               "id": "stopName",
@@ -222,26 +222,13 @@
                         },
                         "init": {
                           "stopCell.background": null,
-                          "stopCell.border": {
-                            "width": 0
-                          },
                           "stopName.colour": "labelColor",
                           "stopDetail.colour": "secondaryLabelColor"
                         },
                         "selected": {
-                          "stopCell.background": {
-                            "light": "#2580C51C",
-                            "dark": "#83BDEA30"
-                          },
-                          "stopCell.border": {
-                            "width": 1,
-                            "colour": {
-                              "light": "#2580C54D",
-                              "dark": "#B4DFFF55"
-                            }
-                          },
-                          "stopName.colour": "labelColor",
-                          "stopDetail.colour": "labelColor"
+                          "stopCell.background": "alfredSelectedResultBackgroundColor",
+                          "stopName.colour": "alfredSelectedResultTextColor",
+                          "stopDetail.colour": "alfredSelectedResultTextColor"
                         }
                       },
                       "data": {
@@ -258,7 +245,10 @@
                               "arrivals",
                               "{value:stops.selected.code}"
                             ],
-                            "async": false
+                            "async": true,
+                            "variables": {
+                              "selectedCode": "{value:stops.selected.code}"
+                            }
                           }
                         }
                       ],

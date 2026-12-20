@@ -40,6 +40,19 @@ class BusTests(unittest.TestCase):
                    "next3": {"time": "2026-12-20T16:12:00+08:00", "load": "LSD", "type": "BD"}}]
         self.assertEqual(bus.arrival_rows(public, False, now), [row])
 
+    def test_minutes_round_down(self):
+        now = datetime(2026, 12, 20, 8, 0, tzinfo=timezone.utc)
+        self.assertEqual(bus.minutes("2026-12-20T16:04:10+08:00", now), "4 min")
+        self.assertEqual(bus.minutes("2026-12-20T16:00:40+08:00", now), "Arr")
+
+    def test_route_services_without_live_eta(self):
+        live = bus.arrival_rows([{"no": "15", "next": {"time": "2026-12-20T08:05:00Z"}}], False,
+                                datetime(2026, 12, 20, 8, 0, tzinfo=timezone.utc))
+        with patch.object(bus, "route_services", return_value={"44709": ["1", "15", "922"]}):
+            rows = bus.with_scheduled_services("44709", live)
+        self.assertEqual([r["uid"] for r in rows], ["15", "1", "922"])
+        self.assertEqual(rows[1]["firstTime.text"], "—")
+
     def test_missing_bus_details(self):
         row = bus.arrival_rows([{"no": "15", "next": {}}], False)[0]
         self.assertEqual(row["secondTime.text"], "—")
@@ -80,6 +93,24 @@ class BusTests(unittest.TestCase):
         self.assertEqual(result["variables"]["selectedCode"], "44709")
         self.assertIn("nearbyStops", result["variables"])
 
+    def test_selection_skips_superseded_fetch(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.object(bus.tempfile, "gettempdir", return_value=tmp), \
+             patch.object(bus.time, "sleep", side_effect=lambda _: next(Path(tmp).iterdir()).write_text("newer")), \
+             patch.object(bus, "fetch_services") as fetch:
+            self.assertEqual(bus.selection_update("44709")["update"]["ids"], {})
+            fetch.assert_not_called()
+
+    def test_selection_returns_arrivals(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.object(bus.tempfile, "gettempdir", return_value=tmp), \
+             patch.object(bus.time, "sleep"), \
+             patch.object(bus, "fetch_services", return_value=([{"no": "922"}], False)):
+            ids = bus.selection_update("44709")["update"]["ids"]
+            self.assertEqual(ids["arrivals"]["data"]["src"][0]["uid"], "922")
+
     def test_refresh_selected_stop(self):
         with patch.object(bus, "fetch_services", return_value=([{"no": "922"}], False)), \
              patch.object(bus.sys, "argv", ["bus.py", "refresh", "44709"]):
@@ -95,7 +126,7 @@ class BusTests(unittest.TestCase):
         with patch.object(bus, "fetch_services", return_value=([], False)):
             ids = bus.load("83139")["update"]["ids"]
             self.assertEqual(ids["stops"]["select"], "83139")
-            self.assertIn("No buses", ids["arrivalStatus"]["text"])
+            self.assertIn("No live arrivals", ids["arrivalStatus"]["text"])
         with self.assertRaises(ValueError):
             bus.load("invalid")
 
