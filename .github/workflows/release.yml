@@ -1,0 +1,22 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build universal workflow
+        run: python3 build.py --universal --version "${GITHUB_REF_NAME#v}" --output "dist/Singapore-Bus-${GITHUB_REF_NAME}.alfredworkflow"
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.alfredworkflow
+          generate_release_notes: true

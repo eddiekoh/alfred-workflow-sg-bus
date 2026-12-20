@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>name</key>
+	<string>Singapore Bus</string>
+	<key>description</key>
+	<string>Nearby Singapore bus stops and live arrivals</string>
+	<key>bundleid</key>
+	<string>local.eddie.sg-bus</string>
+	<key>createdby</key>
+	<string>Eddie</string>
+	<key>category</key>
+	<string>Productivity</string>
+	<key>version</key>
+	<string>0.1.0</string>
+	<key>disabled</key>
+	<false/>
+	<key>connections</key>
+	<dict>
+		<key>C3A43290-9C87-4E0F-AC4D-3ED2485932C1</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>683FD33C-36C6-42B0-9DC1-65FAD59354C6</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+	</dict>
+	<key>objects</key>
+	<array>
+		<dict>
+			<key>uid</key>
+			<string>C3A43290-9C87-4E0F-AC4D-3ED2485932C1</string>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>version</key>
+			<integer>1</integer>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>keyword</key>
+				<string>bus</string>
+				<key>text</key>
+				<string>Singapore Bus</string>
+				<key>subtext</key>
+				<string>Find nearby stops or enter a 5-digit stop code</string>
+				<key>withspace</key>
+				<true/>
+			</dict>
+		</dict>
+		<dict>
+			<key>uid</key>
+			<string>683FD33C-36C6-42B0-9DC1-65FAD59354C6</string>
+			<key>type</key>
+			<string>alfred.workflow.userinterface.alfredui</string>
+			<key>version</key>
+			<integer>1</integer>
+			<key>config</key>
+			<dict>
+				<key>path</key>
+				<string>bus.alfredui</string>
+				<key>stackview</key>
+				<false/>
+				<key>launchmode</key>
+				<integer>1</integer>
+			</dict>
+		</dict>
+	</array>
+	<key>uidata</key>
+	<dict>
+		<key>C3A43290-9C87-4E0F-AC4D-3ED2485932C1</key>
+		<dict>
+			<key>xpos</key>
+			<integer>60</integer>
+			<key>ypos</key>
+			<integer>60</integer>
+		</dict>
+		<key>683FD33C-36C6-42B0-9DC1-65FAD59354C6</key>
+		<dict>
+			<key>xpos</key>
+			<integer>330</integer>
+			<key>ypos</key>
+			<integer>60</integer>
+		</dict>
+	</dict>
+	<key>userconfigurationconfig</key>
+	<array>
+		<dict>
+			<key>label</key>
+			<string>LTA DataMall account key</string>
+			<key>variable</key>
+			<string>lta_account_key</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>description</key>
+			<string>Optional. Leave blank to use the public ArriveLah feed.</string>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string></string>
+				<key>placeholder</key>
+				<string>Optional account key</string>
+				<key>required</key>
+				<false/>
+				<key>trim</key>
+				<true/>
+			</dict>
+		</dict>
+	</array>
+	<key>readme</key>
+	<string>Type bus to find nearby stops. Type bus followed by a 5-digit stop code to look up a stop directly. See the project README for data sources and permissions.</string>
+</dict>
+</plist>

@@ -1,0 +1,655 @@
+{
+  "variables": {
+    "nearbyStops": "",
+    "selectedCode": "",
+    "searchQuery": ""
+  },
+  "bundleid": "local.eddie.sg-bus.ui",
+  "iconpath": "../icon.png",
+  "variablesconfig": {
+    "query": {
+      "src": "args[0]",
+      "default": ""
+    },
+    "lta_account_key": {
+      "src": "variable",
+      "scriptenv": true,
+      "default": ""
+    }
+  },
+  "window": {
+    "title": "Singapore Bus",
+    "size": {
+      "width": 960,
+      "height": 580
+    },
+    "minsize": {
+      "width": 400,
+      "height": 300
+    },
+    "padding": 24,
+    "blur": true,
+    "titlebarappearstransparent": true,
+    "fullsizecontentview": true,
+    "titlevisibility": false,
+    "movablebybackground": true,
+    "frameautosave": false,
+    "root": {
+      "type": "view",
+      "layout": "border",
+      "spacing": 16,
+      "events": [
+        {
+          "triggers": "launched",
+          "action": {
+            "type": "script",
+            "src": "scripts/run",
+            "args": [
+              "load",
+              "{var:query}"
+            ],
+            "async": true
+          }
+        }
+      ],
+      "components": [
+        {
+          "id": "browserPane",
+          "type": "view",
+          "layout": "border",
+          "spacing": 16,
+          "shortcuts": [
+            {
+              "shortcut": "↑",
+              "action": {
+                "type": "function",
+                "src": "stops",
+                "args": "selectup"
+              }
+            },
+            {
+              "shortcut": "↓",
+              "action": {
+                "type": "function",
+                "src": "stops",
+                "args": "selectdown"
+              }
+            },
+            {
+              "shortcut": "⌘F",
+              "action": {
+                "type": "json",
+                "src": {
+                  "update": {
+                    "ids": {
+                      "searchField": {
+                        "focus": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "components": [
+            {
+              "id": "searchField",
+              "type": "textfield",
+              "text": "",
+              "placeholder": "Search any bus stop by name, road or code",
+              "focus": true,
+              "font": {
+                "size": 18
+              },
+              "constraints": {
+                "region": "top",
+                "insets": {
+                  "top": 24
+                }
+              },
+              "textinsets": {
+                "horizontal": 12,
+                "vertical": 10
+              },
+              "events": [
+                {
+                  "triggers": [
+                    "typingstopped",
+                    "actioned"
+                  ],
+                  "action": {
+                    "type": "script",
+                    "src": "scripts/run",
+                    "args": [
+                      "search",
+                      "{value:searchField.text}",
+                      "{var:nearbyStops}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "view",
+              "layout": "border",
+              "spacing": 18,
+              "constraints": {
+                "region": "centre"
+              },
+              "components": [
+                {
+                  "type": "view",
+                  "layout": "border",
+                  "spacing": 10,
+                  "components": [
+                    {
+                      "type": "view",
+                      "layout": "inline",
+                      "direction": "vertical",
+                      "spacing": 3,
+                      "components": [
+                        {
+                          "id": "stopsHeading",
+                          "type": "label",
+                          "text": "Bus stops",
+                          "textalign": "left",
+                          "font": {
+                            "size": 17,
+                            "weight": "semibold"
+                          },
+                          "colour": "systemBlueColor"
+                        },
+                        {
+                          "id": "stopStatus",
+                          "type": "label",
+                          "text": "Getting your location…",
+                          "textalign": "left",
+                          "font": {
+                            "size": 11,
+                            "weight": "regular"
+                          },
+                          "colour": "secondaryLabelColor",
+                          "linebreak": "truncatetail"
+                        }
+                      ],
+                      "constraints": {
+                        "region": "top"
+                      }
+                    },
+                    {
+                      "id": "stops",
+                      "type": "dataview",
+                      "cols": 1,
+                      "spacing": 4,
+                      "padding": 4,
+                      "placeholder": "No stops to display",
+                      "cell": {
+                        "height": 64,
+                        "root": {
+                          "id": "stopCell",
+                          "type": "view",
+                          "layout": "inline",
+                          "direction": "vertical",
+                          "spacing": 4,
+                          "padding": 8,
+                          "cornerradius": 10,
+                          "components": [
+                            {
+                              "id": "stopName",
+                              "type": "label",
+                              "text": "",
+                              "textalign": "left",
+                              "font": {
+                                "size": 15,
+                                "weight": "semibold"
+                              },
+                              "colour": "labelColor",
+                              "linebreak": "truncatetail"
+                            },
+                            {
+                              "id": "stopDetail",
+                              "type": "label",
+                              "text": "",
+                              "textalign": "left",
+                              "font": {
+                                "size": 11,
+                                "weight": "regular"
+                              },
+                              "colour": "secondaryLabelColor",
+                              "linebreak": "truncatetail"
+                            }
+                          ]
+                        },
+                        "init": {
+                          "stopCell.background": null,
+                          "stopCell.border": {
+                            "width": 0
+                          },
+                          "stopName.colour": "labelColor",
+                          "stopDetail.colour": "secondaryLabelColor"
+                        },
+                        "selected": {
+                          "stopCell.background": {
+                            "light": "#2580C51C",
+                            "dark": "#83BDEA30"
+                          },
+                          "stopCell.border": {
+                            "width": 1,
+                            "colour": {
+                              "light": "#2580C54D",
+                              "dark": "#B4DFFF55"
+                            }
+                          },
+                          "stopName.colour": "labelColor",
+                          "stopDetail.colour": "labelColor"
+                        }
+                      },
+                      "data": {
+                        "type": "basic",
+                        "src": []
+                      },
+                      "events": [
+                        {
+                          "triggers": "changed",
+                          "action": {
+                            "type": "script",
+                            "src": "scripts/run",
+                            "args": [
+                              "arrivals",
+                              "{value:stops.selected.code}"
+                            ],
+                            "async": false
+                          }
+                        }
+                      ],
+                      "constraints": {
+                        "region": "centre"
+                      }
+                    }
+                  ],
+                  "constraints": {
+                    "region": "left",
+                    "size": {
+                      "width": 300
+                    }
+                  }
+                },
+                {
+                  "type": "view",
+                  "layout": "border",
+                  "spacing": 10,
+                  "components": [
+                    {
+                      "type": "view",
+                      "layout": "inline",
+                      "direction": "vertical",
+                      "spacing": 3,
+                      "components": [
+                        {
+                          "id": "arrivalsHeading",
+                          "type": "label",
+                          "text": "Next arrivals",
+                          "textalign": "left",
+                          "font": {
+                            "size": 17,
+                            "weight": "semibold"
+                          },
+                          "colour": "labelColor"
+                        },
+                        {
+                          "id": "arrivalStatus",
+                          "type": "label",
+                          "text": "Select a stop",
+                          "textalign": "left",
+                          "font": {
+                            "size": 11,
+                            "weight": "regular"
+                          },
+                          "colour": "secondaryLabelColor",
+                          "linebreak": "truncatetail"
+                        }
+                      ],
+                      "constraints": {
+                        "region": "top"
+                      }
+                    },
+                    {
+                      "id": "arrivals",
+                      "type": "dataview",
+                      "cols": 1,
+                      "spacing": 4,
+                      "select": "",
+                      "behaviour": {
+                        "selection": {
+                          "allowempty": true
+                        }
+                      },
+                      "placeholder": "Select a stop to see arrivals",
+                      "cell": {
+                        "height": 96,
+                        "root": {
+                          "id": "arrivalCell",
+                          "type": "view",
+                          "layout": "border",
+                          "spacing": 8,
+                          "padding": 6,
+                          "components": [
+                            {
+                              "id": "serviceName",
+                              "type": "label",
+                              "text": "",
+                              "textalign": "left",
+                              "font": {
+                                "size": 20,
+                                "weight": "bold"
+                              },
+                              "colour": "systemBlueColor",
+                              "linebreak": "truncatetail",
+                              "constraints": {
+                                "region": "left",
+                                "position": "centre",
+                                "size": {
+                                  "width": 86
+                                }
+                              }
+                            },
+                            {
+                              "type": "view",
+                              "layout": "inline",
+                              "direction": "horizontal",
+                              "spacing": 6,
+                              "constraints": {
+                                "region": "centre"
+                              },
+                              "components": [
+                                {
+                                  "type": "view",
+                                  "layout": "inline",
+                                  "direction": "vertical",
+                                  "spacing": 2,
+                                  "constraints": {
+                                    "size": {
+                                      "width": 112
+                                    }
+                                  },
+                                  "components": [
+                                    {
+                                      "id": "firstCaption",
+                                      "type": "label",
+                                      "text": "NEXT",
+                                      "textalign": "left",
+                                      "font": {
+                                        "size": 10,
+                                        "weight": "semibold"
+                                      },
+                                      "colour": "secondaryLabelColor"
+                                    },
+                                    {
+                                      "id": "firstTime",
+                                      "type": "label",
+                                      "text": "—",
+                                      "textalign": "left",
+                                      "font": {
+                                        "size": 18,
+                                        "weight": "bold"
+                                      },
+                                      "colour": "labelColor"
+                                    },
+                                    {
+                                      "id": "firstLoad",
+                                      "type": "label",
+                                      "text": "—",
+                                      "textalign": "left",
+                                      "font": {
+                                        "size": 11,
+                                        "weight": "regular"
+                                      },
+                                      "colour": "secondaryLabelColor",
+                                      "linebreak": "truncatetail"
+                                    },
+                                    {
+                                      "id": "firstType",
+                                      "type": "label",
+                                      "text": "—",
+                                      "textalign": "left",
+                                      "font": {
+                                        "size": 11,
+                                        "weight": "regular"
+                                      },
+                                      "colour": "secondaryLabelColor",
+                                      "linebreak": "truncatetail"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "view",
+                                  "layout": "inline",
+                                  "direction": "vertical",
+                                  "spacing": 2,
+                                  "constraints": {
+                                    "size": {
+                                      "width": 112
+                                    }
+                                  },
+                                  "components": [
+                                    {
+                                      "id": "secondCaption",
+                                      "type": "label",
+                                      "text": "2ND",
+                                      "textalign": "left",
+                                      "font": {
+                                        "size": 10,
+                                        "weight": "semibold"
+                                      },
+                                      "colour": "secondaryLabelColor"
+                                    },
+                                    {
+                                      "id": "secondTime",
+                                      "type": "label",
+                                      "text": "—",
+                                      "textalign": "left",
+                                      "font": {
+                                        "size": 18,
+                                        "weight": "bold"
+                                      },
+                                      "colour": "labelColor"
+                                    },
+                                    {
+                                      "id": "secondLoad",
+                                      "type": "label",
+                                      "text": "—",
+                                      "textalign": "left",
+                                      "font": {
+                                        "size": 11,
+                                        "weight": "regular"
+                                      },
+                                      "colour": "secondaryLabelColor",
+                                      "linebreak": "truncatetail"
+                                    },
+                                    {
+                                      "id": "secondType",
+                                      "type": "label",
+                                      "text": "—",
+                                      "textalign": "left",
+                                      "font": {
+                                        "size": 11,
+                                        "weight": "regular"
+                                      },
+                                      "colour": "secondaryLabelColor",
+                                      "linebreak": "truncatetail"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "view",
+                                  "layout": "inline",
+                                  "direction": "vertical",
+                                  "spacing": 2,
+                                  "constraints": {
+                                    "size": {
+                                      "width": 112
+                                    }
+                                  },
+                                  "components": [
+                                    {
+                                      "id": "thirdCaption",
+                                      "type": "label",
+                                      "text": "3RD",
+                                      "textalign": "left",
+                                      "font": {
+                                        "size": 10,
+                                        "weight": "semibold"
+                                      },
+                                      "colour": "secondaryLabelColor"
+                                    },
+                                    {
+                                      "id": "thirdTime",
+                                      "type": "label",
+                                      "text": "—",
+                                      "textalign": "left",
+                                      "font": {
+                                        "size": 18,
+                                        "weight": "bold"
+                                      },
+                                      "colour": "labelColor"
+                                    },
+                                    {
+                                      "id": "thirdLoad",
+                                      "type": "label",
+                                      "text": "—",
+                                      "textalign": "left",
+                                      "font": {
+                                        "size": 11,
+                                        "weight": "regular"
+                                      },
+                                      "colour": "secondaryLabelColor",
+                                      "linebreak": "truncatetail"
+                                    },
+                                    {
+                                      "id": "thirdType",
+                                      "type": "label",
+                                      "text": "—",
+                                      "textalign": "left",
+                                      "font": {
+                                        "size": 11,
+                                        "weight": "regular"
+                                      },
+                                      "colour": "secondaryLabelColor",
+                                      "linebreak": "truncatetail"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "init": {
+                          "arrivalCell.background": null
+                        }
+                      },
+                      "data": {
+                        "type": "basic",
+                        "src": []
+                      },
+                      "constraints": {
+                        "region": "centre"
+                      }
+                    }
+                  ],
+                  "constraints": {
+                    "region": "centre"
+                  }
+                }
+              ]
+            }
+          ],
+          "constraints": {
+            "region": "centre"
+          }
+        },
+        {
+          "id": "browserFooter",
+          "type": "view",
+          "layout": "border",
+          "hidden": false,
+          "components": [
+            {
+              "type": "view",
+              "layout": "inline",
+              "direction": "horizontal",
+              "spacing": 14,
+              "constraints": {
+                "region": "right"
+              },
+              "components": [
+                {
+                  "type": "button",
+                  "text": "My location ⌘⇧L",
+                  "bordered": false,
+                  "contenttintcolour": "systemBlueColor",
+                  "shortcut": "⌘⇧L",
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "scripts/run",
+                        "args": [
+                          "load",
+                          ""
+                        ],
+                        "async": true
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "button",
+                  "text": "Refresh ⌘R",
+                  "bordered": false,
+                  "contenttintcolour": "systemBlueColor",
+                  "shortcut": "⌘R",
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "scripts/run",
+                        "args": [
+                          "refresh",
+                          "{var:selectedCode}"
+                        ],
+                        "async": true
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "button",
+                  "text": "Close Esc",
+                  "bordered": false,
+                  "contenttintcolour": "systemBlueColor",
+                  "shortcut": "⎋",
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "json",
+                        "src": {
+                          "finish": {}
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "constraints": {
+            "region": "bottom"
+          }
+        }
+      ]
+    }
+  }
+}
