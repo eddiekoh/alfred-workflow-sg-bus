@@ -6,3 +6,4 @@ dist/
 *.alfredworkflow
 prefs.plist
 Workflow/location/
+Workflow/.location/

@@ -16,7 +16,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent
-HELPER = ROOT / "location" / "SG Bus Location.app"
+HELPER = ROOT / ".location" / "SG Bus Location.app"
 
 
 def distance_m(lat, lon, stop_lat, stop_lon):

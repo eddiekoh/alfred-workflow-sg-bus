@@ -9,7 +9,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent
 WORKFLOW = ROOT / "Workflow"
-BUNDLE = WORKFLOW / "location/SG Bus Location.app"
+BUNDLE = WORKFLOW / ".location/SG Bus Location.app"
 KEYWORD = "C3A43290-9C87-4E0F-AC4D-3ED2485932C1"
 UI = "683FD33C-36C6-42B0-9DC1-65FAD59354C6"
 
@@ -63,7 +63,7 @@ def build(version, output, universal):
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(WORKFLOW.rglob("*")):
-            if path.is_file() and not any(p.startswith(".") or p == "__pycache__" for p in path.relative_to(WORKFLOW).parts):
+            if path.is_file() and not any((p.startswith(".") and p != ".location") or p == "__pycache__" for p in path.relative_to(WORKFLOW).parts):
                 archive.write(path, path.relative_to(WORKFLOW))
     print(output)
 
